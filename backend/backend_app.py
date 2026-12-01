@@ -61,6 +61,39 @@ def delete_post(post_id):
     ), 200
 
 
+@app.route("/api/posts/<int:post_id>", methods=["PUT"])
+def update_post(post_id):
+    post = fetch_post_by_id(post_id)
+    if post is None:
+        return jsonify({"error": "Post not found."}), 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid or missing JSON object."}), 400
+
+    updates = {}
+    invalid_fields = []
+
+    for field in ("title", "content"):
+        if field not in data:
+            continue
+
+        value = data[field]
+        if not isinstance(value, str) or not value.strip():
+            invalid_fields.append(field)
+        else:
+            updates[field] = value.strip()
+
+    if invalid_fields:
+        return jsonify(
+            {"error": f"Invalid value for: {', '.join(invalid_fields)}"}
+        ), 400
+
+    post.update(updates)
+
+    return jsonify(post), 200
+
+
 def fetch_post_by_id(post_id):
     """Fetch a blog post by its ID."""
     for post in POSTS:
