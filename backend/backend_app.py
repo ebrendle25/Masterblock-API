@@ -12,7 +12,57 @@ POSTS = [
 
 @app.route("/api/posts", methods=["GET"])
 def get_posts():
-    return jsonify(POSTS), 200
+    sort_query = request.args.get("sort").lower() if request.args.get("sort") else None
+    direction_query = request.args.get("direction")
+    direction_fields = ("asc", "desc")
+    sortable_fields = ("title", "content")
+
+    if not sort_query and not direction_query:
+        return jsonify(POSTS), 200
+
+    if sort_query and sort_query not in sortable_fields:
+        return (
+            jsonify(
+                {
+                    "error": f"Invalid sort field '{sort_query}'. Allowed values are: {', '.join(sortable_fields)}"
+                }
+            ),
+            400,
+        )
+
+    if direction_query and direction_query not in direction_fields:
+        return (
+            jsonify(
+                {
+                    "error": f"Invalid direction field '{direction_query}'. Allowed values are: {', '.join(direction_fields)}"
+                }
+            ),
+            400,
+        )
+
+    if direction_query and not sort_query:
+        return (
+            jsonify(
+                {
+                    "error": "Direction query provided without a sort field. Please provide a sort field."
+                }
+            ),
+            400,
+        )
+
+    if not direction_query:
+        direction_query = "asc"
+
+    sorted_posts = sorted(
+        POSTS,
+        key=lambda post: (
+            post[sort_query].lower()
+            if isinstance(post[sort_query], str)
+            else post[sort_query]
+        ),
+        reverse=(direction_query == "desc"),
+    )
+    return jsonify(sorted_posts), 200
 
 
 @app.route("/api/posts", methods=["POST"])
