@@ -12,7 +12,7 @@ POSTS = [
 
 @app.route("/api/posts", methods=["GET"])
 def get_posts():
-    return jsonify(POSTS)
+    return jsonify(POSTS), 200
 
 
 @app.route("/api/posts", methods=["POST"])
@@ -92,6 +92,23 @@ def update_post(post_id):
     post.update(updates)
 
     return jsonify(post), 200
+
+
+@app.route("/api/posts/search", methods=["GET"])
+def search_posts():
+    title_query = request.args.get("title")
+    content_query = request.args.get("content")
+
+    if not title_query and not content_query:
+        return jsonify(POSTS), 200
+
+    results = [
+        post
+        for post in POSTS
+        if (title_query and title_query.lower() in post["title"].lower())
+        or (content_query and content_query.lower() in post["content"].lower())
+    ]
+    return jsonify(results), 200
 
 
 def fetch_post_by_id(post_id):
