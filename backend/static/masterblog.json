@@ -5,9 +5,7 @@
     "description": "REST API for managing blog posts (list, create, update, delete, search, sort).",
     "version": "1.0.0"
   },
-  "host": "127.0.0.1:5002",
   "basePath": "/",
-  "schemes": ["http"],
   "tags": [{ "name": "Post", "description": "Post API - CRUD" }],
   "paths": {
     "/api/posts": {
