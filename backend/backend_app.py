@@ -1,3 +1,5 @@
+"""Masterblog API"""
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_swagger_ui import get_swaggerui_blueprint
@@ -24,6 +26,8 @@ POSTS = [
 
 @app.route("/api/posts", methods=["GET"])
 def get_posts():
+    """Fetch all blog posts, with optional sorting and direction."""
+
     sort_query = request.args.get("sort").lower() if request.args.get("sort") else None
     direction_query = request.args.get("direction")
     direction_fields = ("asc", "desc")
@@ -79,6 +83,8 @@ def get_posts():
 
 @app.route("/api/posts", methods=["POST"])
 def create_post():
+    """Create a new blog post."""
+
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "Invalid or missing JSON object."}), 400
@@ -113,6 +119,8 @@ def create_post():
 
 @app.route("/api/posts/<int:post_id>", methods=["DELETE"])
 def delete_post(post_id):
+    """Delete a blog post by its ID."""
+
     post = fetch_post_by_id(post_id)
     if post is None:
         return jsonify({"error": "Post not found."}), 404
@@ -125,6 +133,8 @@ def delete_post(post_id):
 
 @app.route("/api/posts/<int:post_id>", methods=["PUT"])
 def update_post(post_id):
+    """Update a blog post by its ID."""
+
     post = fetch_post_by_id(post_id)
     if post is None:
         return jsonify({"error": "Post not found."}), 404
@@ -158,6 +168,8 @@ def update_post(post_id):
 
 @app.route("/api/posts/search", methods=["GET"])
 def search_posts():
+    """Search for blog posts by title or content."""
+
     title_query = request.args.get("title")
     content_query = request.args.get("content")
 
@@ -182,4 +194,5 @@ def fetch_post_by_id(post_id):
 
 
 if __name__ == "__main__":
+    # Run the Flask app on all available IP addresses
     app.run(host="0.0.0.0", port=5002, debug=True)
