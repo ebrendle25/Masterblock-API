@@ -195,4 +195,4 @@ def fetch_post_by_id(post_id):
 
 if __name__ == "__main__":
     # Run the Flask app on all available IP addresses
-    app.run(host="0.0.0.0", port=5002, debug=True)
+    app.run(host="0.0.0.0", port=5002, debug=False)
